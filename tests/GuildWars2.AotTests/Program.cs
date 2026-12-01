@@ -11,6 +11,8 @@ using GuildWars2.Hero;
 using GuildWars2.Hero.Builds;
 using GuildWars2.Hero.Equipment;
 
+using Items = GuildWars2.Items;
+
 // Round-trips the immutable value collections through a source-generated context, with reflection disabled. Under Native
 // AOT this exercises the closed converter instantiations (https://github.com/sliekens/gw2sdk/issues/521). Exit code is
 // the number of failed checks.
@@ -148,19 +150,87 @@ checks.Roundtrip(
     """{"Prices":[10203],"Attributes":{"Power":9},"Nested":[[1,2],[]]}"""
 );
 
-// Options are honored through the nested collection metadata
 // The settings where JsonSerializerOptions.Strict differs from the default. The Strict getter is annotated
-// RequiresDynamicCode, so this Native AOT binary cannot call it. Serialization still uses the source-generated type info.
+// RequiresDynamicCode, so this Native AOT binary cannot call it. These are the same settings, and serialization still
+// uses the source-generated type info.
 JsonSerializerOptions strict = new()
 {
     TypeInfoResolver = context,
     AllowDuplicateProperties = false,
+    PropertyNameCaseInsensitive = false,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true
 };
 checks.Roundtrip("Coin (Strict)", new Coin(1, 2, 3), () => strict.GetTypeInfo<Coin>(), "10203");
-_ = context.SdkItem;
+checks.Expect(
+    "SubtokenInfo as TokenInfo (Strict)",
+    () =>
+    {
+        string json = JsonSerializer.Serialize<TokenInfo>(subtoken, context.TokenInfo);
+        if (JsonSerializer.Deserialize(json, strict.GetTypeInfo<TokenInfo>()) is not SubtokenInfo read || read != subtoken)
+        {
+            throw new InvalidOperationException("Strict reader rejected the converter output.");
+        }
+
+        return json;
+    },
+    """{"$type":"subtoken_info","id":"abc","name":"n","permissions":["Account"],"expires_at":"1970-01-01T00:00:00+00:00","issued_at":"1970-01-01T00:00:00+00:00","urls":null}"""
+);
+Items.Trophy trophy = new()
+{
+    Id = 7,
+    Name = "Fang",
+    Description = "A tooth.",
+    Level = 0,
+    Rarity = Items.Rarity.Basic,
+    VendorValue = Coin.Zero,
+    GameTypes = [],
+    Flags = new Items.ItemFlags
+    {
+        AccountBindOnUse = false,
+        AccountBound = false,
+        Attuned = false,
+        BulkConsume = false,
+        DeleteWarning = false,
+        HideSuffix = false,
+        Infused = false,
+        MonsterOnly = false,
+        NoMysticForge = false,
+        NoSalvage = false,
+        NoSell = false,
+        NotUpgradeable = false,
+        NoUnderwater = false,
+        SoulbindOnUse = false,
+        Soulbound = false,
+        Tonic = false,
+        Unique = false,
+        Other = []
+    },
+    Restrictions = new Items.ItemRestriction
+    {
+        Races = [],
+        Professions = [],
+        BodyTypes = [],
+        Other = []
+    },
+    ChatLink = "[&AgcAAAA=]",
+    IconUrl = null
+};
+checks.Expect(
+    "Trophy as Item (Strict)",
+    () =>
+    {
+        string json = JsonSerializer.Serialize<Items.Item>(trophy, context.SdkItem);
+        if (JsonSerializer.Deserialize(json, strict.GetTypeInfo<Items.Item>()) is not Items.Trophy read || read != trophy)
+        {
+            throw new InvalidOperationException("Derived item fields were not preserved.");
+        }
+
+        return json;
+    },
+    """{"$type":"trophy","id":7,"name":"Fang","description":"A tooth.","level":0,"rarity":"Basic","vendor_value":0,"game_types":[],"flags":{"account_bind_on_use":false,"account_bound":false,"attuned":false,"bulk_consume":false,"delete_warning":false,"hide_suffix":false,"infused":false,"monster_only":false,"no_mystic_forge":false,"no_salvage":false,"no_sell":false,"not_upgradeable":false,"no_underwater":false,"soulbind_on_use":false,"soulbound":false,"tonic":false,"unique":false,"other":[]},"restrictions":{"races":[],"professions":[],"body_types":[],"other":[]},"chat_link":"[\u0026AgcAAAA=]","icon":null}"""
+);
 
 JsonSerializerOptions writeAsString = new() { TypeInfoResolver = context, NumberHandling = JsonNumberHandling.WriteAsString | JsonNumberHandling.AllowReadingFromString };
 checks.Roundtrip(
