@@ -4,23 +4,23 @@
     "net11.0": {
       "Microsoft.Build.CopyOnWrite": {
         "type": "Direct",
-        "requested": "[1.0.334, )",
-        "resolved": "1.0.334",
-        "contentHash": "Bi/e5guuwmyPL7Kp1G+PbcDvZFKsZxuHmc39IpYHAhWOvV8I/uIHPwAZ++Fa8k/w6pEqPdHCIrxSCelMNmu0dQ=="
+        "requested": "[1.1.1, )",
+        "resolved": "1.1.1",
+        "contentHash": "p2aAZQp0BY1Hq2FFa06W0/pSZyvyMFOTgHlTiEs02NmO0QNa2dUnr8oni2gBO/x7T/lXRN7Dco2ZuM2UIdr4AA=="
       },
       "Spectre.Console": {
         "type": "Direct",
-        "requested": "[0.57.2, )",
-        "resolved": "0.57.2",
-        "contentHash": "wzsB+P9i6F9G+cFOJxRotCiQWNSzZVAMxi8YMiHlGXXU1JLMXGp7zSSqBMmROZS2bzpK5jk+Saa7Evp8HwqhKg==",
+        "requested": "[0.58.0, )",
+        "resolved": "0.58.0",
+        "contentHash": "Vcij9YZHIoHGc5TS9f+UerUr3aAl0L4L8L10m9slHX10fEdNG4QEM2hurXvg6QHPc+vZJ89nr3igdEr6vQOuOw==",
         "dependencies": {
-          "Spectre.Console.Ansi": "0.57.2"
+          "Spectre.Console.Ansi": "0.58.0"
         }
       },
       "Spectre.Console.Ansi": {
         "type": "Transitive",
-        "resolved": "0.57.2",
-        "contentHash": "Y1+u73shwP+JYHmrkdN6bSt2kaGBEAafhi2nrecczbXdFRey+k7J/WF9YPfcB0rqivv2S8fmif6FSBq9m/AFvw=="
+        "resolved": "0.58.0",
+        "contentHash": "/RslyMLwA0JZXsd+gXmeyOe38JUpxSaGy4fHoIFr1Z7DzfC1iRBqeIb+PfiH1Z+XL7Y81xycG8bhK6FujmNdHA=="
       },
       "GW2SDK": {
         "type": "Project"
